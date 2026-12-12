@@ -1,12 +1,12 @@
 {
   "name": "coach-estimation",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Outil pédagogique pour apprendre, pratiquer et animer les trois façons de proposer des jours-personnes (JP) à un projet.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && rimraf dist && vite build --outDir dist && cp dist/index.html coach-estimation.html",
+    "build": "tsc --noEmit && rimraf dist && vite build --outDir dist && cp dist/index.html coach-estimation.html && cp dist/index.html docs/index.html",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -36,5 +36,6 @@
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "homepage": "https://lettyduf.github.io/Coach-estime_prod_proj/"
 }

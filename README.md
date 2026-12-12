@@ -6,11 +6,13 @@ Outil personnel pour apprendre, pratiquer et animer les trois façons de propose
 2. **Tailles étalonnées** : combien coûte cette demande, d'après les demandes semblables déjà faites ?
 3. **Prévision par le débit** : combien de temps pour livrer ce lot, et avec quelle probabilité (simulation de Monte-Carlo) ?
 
-Dépôt privé, usage personnel. Aucune licence libre : voir [COPYRIGHT.md](COPYRIGHT.md).
+Aucune licence libre : tous droits réservés, voir [COPYRIGHT.md](COPYRIGHT.md).
 
-## Utiliser l'outil
+## Lancer l'outil
 
-Ouvrir `coach-estimation.html` d'un double-clic. Le fichier est autonome : il fonctionne hors ligne, sans installation.
+**[Ouvrir Coach Estimation](https://lettyduf.github.io/Coach-estime_prod_proj/)**
+
+L'outil fonctionne directement dans le navigateur, sans installation ni inscription. On peut aussi ouvrir `coach-estimation.html` d'un double-clic : le fichier est autonome et fonctionne hors ligne.
 
 **Confidentialité.** Rien n'est envoyé sur Internet et rien n'est enregistré : les saisies restent d'un onglet à l'autre, mais disparaissent au rechargement ou à la fermeture de la page. Le fichier porte une politique de sécurité (Content-Security-Policy) qui interdit toute connexion sortante. Pour pratiquer avec des données réelles, n'utiliser que des chiffres et des codes, jamais de noms d'équipes, de projets ou de personnes.
 
@@ -31,7 +33,7 @@ Prérequis : Node.js 22.12 ou plus.
 ```
 npm ci            # installe exactement les versions du fichier package-lock.json
 npm run dev       # version de travail dans le navigateur
-npm run build     # régénère coach-estimation.html
+npm run build     # régénère coach-estimation.html et docs/index.html (page en ligne)
 npm test          # tous les tests, à lancer après le build
 ```
 

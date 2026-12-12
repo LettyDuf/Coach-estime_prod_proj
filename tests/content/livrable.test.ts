@@ -26,6 +26,11 @@ describe("livrable coach-estimation.html", () => {
     expect(contenu).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie/);
   });
 
+  it("est identique à la page en ligne docs/index.html", () => {
+    const enLigne = path.resolve(import.meta.dirname, "../../docs/index.html");
+    expect(existsSync(enLigne) && readFileSync(enLigne, "utf8") === contenu).toBe(true);
+  });
+
   it("ne charge aucune ressource externe", () => {
     expect(contenu).not.toMatch(/<link\b|<script[^>]+src=|@import|url\(/);
   });
