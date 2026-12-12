@@ -16,7 +16,7 @@ export type LectureNombres = {
 
 export type LectureHistorique = {
   readonly mesures: MesureHistorique[];
-  /** Numéros des lignes ignorées (1 = première ligne non vide). */
+  /** Numéros des lignes ignorées, comptés comme dans la zone de saisie (lignes vides comprises). */
   readonly lignesIllisibles: number[];
 };
 
@@ -45,15 +45,16 @@ export function lireNombres(texte: string): LectureNombres {
 export function lireHistorique(texte: string): LectureHistorique {
   const mesures: MesureHistorique[] = [];
   const lignesIllisibles: number[] = [];
-  const lignes = texte.split(/\r?\n/).filter((ligne) => ligne.trim() !== "");
-  lignes.forEach((ligne, index) => {
+  texte.split(/\r?\n/).forEach((ligne, index) => {
+    if (ligne.trim() === "") return;
+    const numero = index + 1;
     const morceaux = ligne.trim().split(SEPARATEURS);
     const jp = morceaux.length === 2 ? lireNombre(morceaux[1]!) : null;
     if (jp === null || morceaux[0] === undefined || lireNombre(morceaux[0]) !== null) {
-      lignesIllisibles.push(index + 1);
+      lignesIllisibles.push(numero);
       return;
     }
-    mesures.push({ taille: morceaux[0], jp });
+    mesures.push({ taille: morceaux[0], jp, ligne: numero });
   });
   return { mesures, lignesIllisibles };
 }

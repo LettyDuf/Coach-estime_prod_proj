@@ -44,6 +44,11 @@ export type PrevisionDebit = {
   readonly simulationsPlafonnees: number;
   /** Moins de SEMAINES_HISTORIQUE_CONSEILLEES semaines d'historique. */
   readonly historiqueCourt: boolean;
+  /**
+   * Faux quand le délai à 85 % touche le plafond : moins de 85 % des
+   * simulations aboutissent, et aucun chiffre ne doit être annoncé au projet.
+   */
+  readonly delai85Atteignable: boolean;
 };
 
 export const PLAFOND_SEMAINES = 520;
@@ -128,5 +133,6 @@ export function prevoirParDebit(p: ParametresPrevision, hasard: SourceHasard): R
     delai95: delaiPourProbabilite(frequences, 0.95),
     simulationsPlafonnees,
     historiqueCourt: p.debitsHebdomadaires.length < SEMAINES_HISTORIQUE_CONSEILLEES,
+    delai85Atteignable: delaiPourProbabilite(frequences, 0.85) < PLAFOND_SEMAINES,
   });
 }

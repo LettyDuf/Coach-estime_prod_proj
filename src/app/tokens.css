@@ -19,10 +19,12 @@
   --indigo: #2f3e8f; /* liens, focus, entrée active */
   --indigo-pale: #e6e9f6;
 
-  /* Identité des trois méthodes (palette catégorielle validée, trois premiers rangs) */
+  /* Identité des trois méthodes. Teintes foncées pour atteindre au moins 3:1
+     sur le fond crème (WCAG 1.4.11), y compris au vidéoprojecteur :
+     capacité 3,8:1 ; tailles 3,6:1 ; débit 3,8:1. */
   --methode-capacite: #257de0;
-  --methode-tailles: #f47230;
-  --methode-debit: #00b894;
+  --methode-tailles: #d9581c;
+  --methode-debit: #008f72;
 
   /* États (toujours accompagnés d'un libellé) */
   --alerte: #9a3412;

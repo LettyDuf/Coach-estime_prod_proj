@@ -22,16 +22,28 @@ describe("lecture des nombres collés", () => {
 describe("lecture d'un historique taille / JP", () => {
   it("lit une ligne par demande, collée depuis Excel ou tapée", () => {
     expect(lireHistorique("M 12\nS;4\nL\t26,5").mesures).toEqual([
-      { taille: "M", jp: 12 },
-      { taille: "S", jp: 4 },
-      { taille: "L", jp: 26.5 },
+      { taille: "M", jp: 12, ligne: 1 },
+      { taille: "S", jp: 4, ligne: 2 },
+      { taille: "L", jp: 26.5, ligne: 3 },
     ]);
   });
 
-  it("ignore les lignes vides et signale les lignes illisibles", () => {
+  it("ignore les lignes vides et numérote les lignes comme dans la zone de saisie", () => {
     const r = lireHistorique("M 12\n\nM\n12 M\nM 12 13\nS 4");
-    expect(r.mesures).toHaveLength(2);
-    expect(r.lignesIllisibles).toEqual([2, 3, 4]);
+    expect(r.mesures.map((m) => m.ligne)).toEqual([1, 6]);
+    expect(r.lignesIllisibles).toEqual([3, 4, 5]);
+  });
+
+  it("refuse une taille qui est un nombre", () => {
+    expect(lireHistorique("12 13").lignesIllisibles).toEqual([1]);
+  });
+
+  it("transmet au domaine le vrai numéro de ligne d'une valeur refusée", async () => {
+    const { etalonnerTailles } = await import("@domain/index");
+    const lecture = lireHistorique("M 10\nligne illisible\nM 0");
+    expect(lecture.lignesIllisibles).toEqual([2]);
+    const r = etalonnerTailles(lecture.mesures);
+    expect(!r.ok && r.erreurs).toEqual(["Ligne 3 : les JP doivent être un nombre positif."]);
   });
 });
 

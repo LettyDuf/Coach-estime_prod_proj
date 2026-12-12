@@ -17,6 +17,7 @@ type Proprietes = {
   readonly delaiNaif: number;
   readonly probabiliteDelaiNaif: number;
   readonly delai85: number;
+  readonly delai85Atteignable: boolean;
 };
 
 function completer(frequences: readonly FrequenceDelai[]): FrequenceDelai[] {
@@ -33,7 +34,7 @@ function completer(frequences: readonly FrequenceDelai[]): FrequenceDelai[] {
   return resultat;
 }
 
-export function HistogrammeDelais({ frequences, delaiNaif, probabiliteDelaiNaif, delai85 }: Proprietes) {
+export function HistogrammeDelais({ frequences, delaiNaif, probabiliteDelaiNaif, delai85, delai85Atteignable }: Proprietes) {
   const barres = completer(frequences);
   const hauteur = MARGE.haut + HAUTEUR_TRACE + MARGE.bas;
   const largeurUtile = LARGEUR - MARGE.gauche - MARGE.droite;
@@ -48,7 +49,7 @@ export function HistogrammeDelais({ frequences, delaiNaif, probabiliteDelaiNaif,
 
   type Repere = { semaines: number; texte: string; rangee: number; pointille: boolean; cote: "gauche" | "droite" | "centre" };
   const texteNaif = `Délai naïf : ${delaiNaif} sem. (${formaterProbabilite(probabiliteDelaiNaif)} de chances)`;
-  const texte85 = `85 % de confiance : ${delai85} sem.`;
+  const texte85 = delai85Atteignable ? `85 % de confiance : ${delai85} sem.` : "85 % de confiance : hors d'atteinte";
   const reperes: Repere[] = !naifVisible
     ? [{ semaines: delai85, texte: texte85, rangee: 0, pointille: false, cote: "centre" }]
     : delai85 === delaiNaif

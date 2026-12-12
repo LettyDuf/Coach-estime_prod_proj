@@ -4,8 +4,6 @@
  * - createSourceAGraine(graine) : générateur mulberry32 déterministe.
  *   Même graine, mêmes tirages : utile en atelier pour retrouver les
  *   chiffres de ses supports, et en test.
- * - createSourceNavigateur() : Math.random(), suffisant pour un exercice
- *   pédagogique (aucun usage cryptographique).
  */
 import type { SourceHasard } from "@domain/index";
 
@@ -20,11 +18,5 @@ export function createSourceAGraine(graine: number): SourceHasard {
   };
   return {
     entier: (maximum) => (maximum <= 0 ? 0 : Math.floor(suivant() * maximum)),
-  };
-}
-
-export function createSourceNavigateur(): SourceHasard {
-  return {
-    entier: (maximum) => (maximum <= 0 ? 0 : Math.floor(Math.random() * maximum)),
   };
 }

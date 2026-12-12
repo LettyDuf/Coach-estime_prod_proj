@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { convertirDelai, prevoirParDebit, SEMAINES_HISTORIQUE_CONSEILLEES } from "@domain/index";
+import { convertirDelai, PLAFOND_SEMAINES, prevoirParDebit, SEMAINES_HISTORIQUE_CONSEILLEES } from "@domain/index";
 import { FICHES_METHODES } from "@content/methodes";
 import { DEBITS_EXEMPLE, GRAINE_INITIALE, VALEURS_DEBIT_EXEMPLE } from "@content/donneesFictives";
 import { lireNombres } from "@adapters/saisie/lireSaisie";
@@ -33,7 +33,9 @@ export function VueDebit({ dependances }: { readonly dependances: Dependances })
 
   const jpParSemaine = nombreSaisi(saisie.jpParSemaine);
   const coutParJP = nombreSaisi(saisie.coutParJP);
-  const conversion = resultat.ok ? convertirDelai(resultat.valeur.delai85, jpParSemaine, coutParJP) : null;
+  // Aucun coût n'est annoncé quand le délai à 85 % touche le plafond de simulation.
+  const conversion = resultat.ok && resultat.valeur.delai85Atteignable ? convertirDelai(resultat.valeur.delai85, jpParSemaine, coutParJP) : null;
+  const libelleDelai = (semaines: number) => (semaines >= PLAFOND_SEMAINES ? `plus de ${PLAFOND_SEMAINES} sem.` : `${semaines} sem.`);
   const fiche = FICHES_METHODES.debit;
 
   return (
@@ -44,7 +46,7 @@ export function VueDebit({ dependances }: { readonly dependances: Dependances })
           <h2 style={{ marginTop: 0, fontSize: "var(--taille-m)" }}>Votre historique</h2>
           <Champ
             libelle="Éléments terminés chaque semaine"
-            aide="Une valeur par semaine passée, par exemple « 3 5 2 4 ». Huit semaines ou plus de préférence."
+            aide={`Une valeur par semaine passée, par exemple « 3 5 2 4 ». ${SEMAINES_HISTORIQUE_CONSEILLEES} semaines ou plus de préférence.`}
             valeur={texteDebits}
             surChangement={setTexteDebits}
             multiligne
@@ -100,15 +102,16 @@ export function VueDebit({ dependances }: { readonly dependances: Dependances })
                   valeur={`${resultat.valeur.delaiNaif} sem.`}
                   legende={`délai naïf (${formaterNombre(nombreElements)} ÷ ${formaterNombre(resultat.valeur.debitMoyen)}) : tenu dans ${formaterProbabilite(resultat.valeur.probabiliteDelaiNaif)} des cas`}
                 />
-                <ChiffreCle valeur={`${resultat.valeur.delai50} sem.`} legende="une chance sur deux" />
-                <ChiffreCle valeur={`${resultat.valeur.delai85} sem.`} legende="85 % de confiance" misEnAvant />
-                <ChiffreCle valeur={`${resultat.valeur.delai95} sem.`} legende="95 % de confiance" />
+                <ChiffreCle valeur={libelleDelai(resultat.valeur.delai50)} legende="une chance sur deux" />
+                <ChiffreCle valeur={libelleDelai(resultat.valeur.delai85)} legende="85 % de confiance" misEnAvant />
+                <ChiffreCle valeur={libelleDelai(resultat.valeur.delai95)} legende="95 % de confiance" />
               </div>
               <HistogrammeDelais
                 frequences={resultat.valeur.frequences}
                 delaiNaif={resultat.valeur.delaiNaif}
                 probabiliteDelaiNaif={resultat.valeur.probabiliteDelaiNaif}
                 delai85={resultat.valeur.delai85}
+                delai85Atteignable={resultat.valeur.delai85Atteignable}
               />
               {resultat.valeur.historiqueCourt ? (
                 <Encart genre="piege" titre="Historique court">
@@ -121,8 +124,10 @@ export function VueDebit({ dependances }: { readonly dependances: Dependances })
               {resultat.valeur.simulationsPlafonnees > 0 ? (
                 <Encart genre="piege" titre="Délai hors d'atteinte">
                   <p>
-                    {pluriel(resultat.valeur.simulationsPlafonnees, "simulation")} n'ont pas abouti en dix ans de semaines simulées : le lot est
-                    démesuré par rapport au débit.
+                    {pluriel(resultat.valeur.simulationsPlafonnees, "simulation")} sur {formaterNombre(nombreSimulations)}{" "}
+                    {resultat.valeur.simulationsPlafonnees >= 2 ? "n'ont pas abouti" : "n'a pas abouti"} en {PLAFOND_SEMAINES} semaines simulées
+                    : le lot est démesuré par rapport au débit.
+                    {resultat.valeur.delai85Atteignable ? "" : " Aucun délai ni coût ne peut être annoncé avec 85 % de confiance."}
                   </p>
                 </Encart>
               ) : null}

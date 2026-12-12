@@ -12,7 +12,7 @@ Dépôt privé, usage personnel. Aucune licence libre : voir [COPYRIGHT.md](COPY
 
 Ouvrir `coach-estimation.html` d'un double-clic. Le fichier est autonome : il fonctionne hors ligne, sans installation.
 
-**Confidentialité.** Rien n'est envoyé sur Internet et rien n'est enregistré : les saisies disparaissent au rechargement de la page. Pour pratiquer avec des données réelles, n'utiliser que des chiffres et des codes, jamais de noms d'équipes, de projets ou de personnes.
+**Confidentialité.** Rien n'est envoyé sur Internet et rien n'est enregistré : les saisies restent d'un onglet à l'autre, mais disparaissent au rechargement ou à la fermeture de la page. Le fichier porte une politique de sécurité (Content-Security-Policy) qui interdit toute connexion sortante. Pour pratiquer avec des données réelles, n'utiliser que des chiffres et des codes, jamais de noms d'équipes, de projets ou de personnes.
 
 ## Ce que contient l'outil
 
@@ -22,18 +22,20 @@ Ouvrir `coach-estimation.html` d'un double-clic. Le fichier est autonome : il fo
 - **Animer un atelier** : déroulé de 90 minutes, matériel, cinq scénarios avec réponses défendables.
 - **Repères et sources** : pièges communs, vocabulaire, références.
 
-Les chiffres d'exemple correspondent à ceux du cours : médiane 13 JP et 85e centile 20,6 JP pour les demandes M ; 97 200 $ pour l'achat de capacité ; délai naïf de 5 semaines tenu environ une fois sur deux, 6 semaines à 85 %.
+Les chiffres d'exemple correspondent à ceux du cours : médiane 13 JP et 85e centile 20,6 JP pour les demandes M, soit une fourchette de 13 à 21 JP (le 85e centile est arrondi à l'unité supérieure) et 7 800 $ à 12 600 $ ; 97 200 $ pour l'achat de capacité ; délai naïf de 5 semaines tenu environ une fois sur deux, 6 semaines à 85 %.
 
 ## Modifier l'outil
 
-Prérequis : Node.js 20 ou plus.
+Prérequis : Node.js 22.12 ou plus.
 
 ```
-npm install
-npm test          # tous les tests
+npm ci            # installe exactement les versions du fichier package-lock.json
 npm run dev       # version de travail dans le navigateur
 npm run build     # régénère coach-estimation.html
+npm test          # tous les tests, à lancer après le build
 ```
+
+Utiliser `npm ci` et non `npm install` : sans le fichier de verrouillage, l'installation échoue avec npm 10 (erreur interne « edgesOut »).
 
 ## Architecture
 
@@ -44,8 +46,17 @@ Hexagonale :
 - `src/adapters/` : interface React, lecture des saisies collées, sources de hasard (à graine pour retrouver les mêmes chiffres en atelier).
 - `src/app/composition.ts` : le seul endroit où l'on branche les adaptateurs.
 
-Garde-fous automatiques (`tests/`) : un test « canari » vérifie que le domaine n'importe rien hors de lui-même ; un test de doctrine refuse tout tiret long et toute ressource chargée depuis Internet ; les calculs sont vérifiés contre les valeurs Excel (MEDIANE, CENTILE.INCLUSE).
+Garde-fous automatiques (`tests/`) :
+
+- un test « canari » vérifie le sens des dépendances : le domaine ne dépend que de lui-même (ni navigateur, ni horloge, ni hasard non injecté), le contenu ne dépend que du domaine, les adaptateurs ne dépendent pas du point de composition ;
+- un test de doctrine refuse tout tiret long et toute ressource chargée depuis Internet dans les sources ;
+- un test sur le livrable vérifie la politique de sécurité et l'absence de tout moyen d'envoyer ou d'enregistrer des données ;
+- les calculs sont vérifiés contre les valeurs Excel (MEDIANE, CENTILE.INCLUSE) et contre les chiffres du cours.
+
+## Revue technique
+
+Version 0.2.0 : revue standard du panel technique (architecte, artisan du code, sécurité et confidentialité, puis contradicteur) le 11 décembre 2026. Les correctifs retenus sont décrits dans le message du commit correspondant.
 
 ## Version
 
-La version et la date de construction s'affichent en pied de page. Version actuelle : 0.1.0.
+La version et la date du dernier commit s'affichent en pied de page. Version actuelle : 0.2.0.

@@ -80,13 +80,34 @@ export function App({ dependances }: { readonly dependances: Dependances }) {
         <h1 tabIndex={-1} ref={titreRef}>
           {TITRES[vue]}
         </h1>
-        {vue === "accueil" && <VueAccueil allerA={allerA} />}
-        {vue === "choisir" && <VueChoisir allerA={allerA} />}
-        {vue === "capacite" && <VueCapacite />}
-        {vue === "tailles" && <VueTailles />}
-        {vue === "debit" && <VueDebit dependances={dependances} />}
-        {vue === "atelier" && <VueAtelier allerA={allerA} />}
-        {vue === "reperes" && <VueReperes />}
+        {/*
+          Toutes les vues restent montées et seule la vue active est visible :
+          une saisie survit à un changement d'onglet ou au bouton Précédent.
+          Sans cela, la vue rechargeait l'exemple fictif et l'animatrice pouvait
+          présenter ces chiffres en croyant présenter les siens. Rien n'est
+          pour autant enregistré : tout disparaît au rechargement de la page.
+        */}
+        <div hidden={vue !== "accueil"}>
+          <VueAccueil allerA={allerA} />
+        </div>
+        <div hidden={vue !== "choisir"}>
+          <VueChoisir allerA={allerA} />
+        </div>
+        <div hidden={vue !== "capacite"}>
+          <VueCapacite />
+        </div>
+        <div hidden={vue !== "tailles"}>
+          <VueTailles />
+        </div>
+        <div hidden={vue !== "debit"}>
+          <VueDebit dependances={dependances} />
+        </div>
+        <div hidden={vue !== "atelier"}>
+          <VueAtelier allerA={allerA} />
+        </div>
+        <div hidden={vue !== "reperes"}>
+          <VueReperes />
+        </div>
       </main>
       <footer className="pied">
         <div className="pied-contenu">

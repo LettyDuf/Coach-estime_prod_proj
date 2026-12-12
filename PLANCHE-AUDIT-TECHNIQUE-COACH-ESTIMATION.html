@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach Estimation · revue technique du panel</title>
+<style>
+  :root{
+    --nuit:#141821; --nuit-2:#1b202b; --carte:#1e2431;
+    --laiton:#c8a15a; --laiton-clair:#e6cd93; --encre:#eef1f6; --encre-2:#aab3c3;
+    --trait:#33405a;
+    --vert:#4f9d69; --vert-fond:#1c2b22;
+    --ambre:#d29a3a; --ambre-fond:#2c2617;
+    --rouge:#c25b52; --rouge-fond:#2c1c1c;
+    --gris:#6b7891; --gris-fond:#1a1f29;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:radial-gradient(1200px 600px at 50% -10%, #1c2434 0%, var(--nuit) 60%);
+    color:var(--encre); font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; line-height:1.55; padding:0 0 80px}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px}
+  header{padding:52px 0 20px; border-bottom:1px solid var(--trait)}
+  .kicker{font-family:ui-sans-serif,system-ui,sans-serif; letter-spacing:.18em; text-transform:uppercase; font-size:12px; color:var(--laiton); font-weight:600}
+  h1{font-size:34px; line-height:1.15; margin:10px 0 6px}
+  h1 .fine{color:var(--laiton-clair); font-style:italic}
+  .sub{color:var(--encre-2); font-size:17px; max-width:74ch}
+  .meta{font-family:ui-sans-serif,system-ui,sans-serif; font-size:12.5px; color:var(--encre-2); margin-top:14px}
+  h2{font-size:22px; color:var(--laiton-clair); margin:40px 0 6px}
+  .intro{color:var(--encre-2); font-size:15px; margin:0 0 16px; max-width:80ch}
+  .legende{display:flex; gap:22px; flex-wrap:wrap; margin:22px 0 4px; font-family:ui-sans-serif,system-ui,sans-serif; font-size:13px; color:var(--encre-2)}
+  .legende span{display:flex; align-items:center; gap:8px}
+  .dot{width:13px; height:13px; border-radius:50%; display:inline-block}
+  .dot.v{background:var(--vert)} .dot.a{background:var(--ambre)} .dot.r{background:var(--rouge)} .dot.g{background:var(--gris)}
+  .regards{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+  .regard{background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:16px 18px}
+  .regard b{color:var(--laiton-clair); display:block; margin-bottom:4px}
+  .regard p{margin:0; font-size:15px}
+  .meca{display:grid; grid-template-columns:16px 1fr; gap:14px; padding:14px 16px; border:1px solid var(--trait); border-radius:11px; margin-bottom:12px}
+  .meca.v{background:var(--vert-fond)} .meca.a{background:var(--ambre-fond)} .meca.r{background:var(--rouge-fond)} .meca.g{background:var(--gris-fond)}
+  .meca .pel{width:14px; height:14px; border-radius:50%; margin-top:6px}
+  .meca.v .pel{background:var(--vert)} .meca.a .pel{background:var(--ambre)} .meca.r .pel{background:var(--rouge)} .meca.g .pel{background:var(--gris)}
+  .meca h3{margin:0 0 4px; font-size:16.5px; font-family:ui-sans-serif,system-ui,sans-serif}
+  .meca p{margin:4px 0; font-size:14.5px}
+  .lab{font-family:ui-sans-serif,system-ui,sans-serif; font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--laiton); margin-right:6px}
+  .preuve{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:var(--encre-2); background:#161b25; border:1px solid var(--trait); border-radius:6px; padding:1px 6px}
+  ul.bon{margin:8px 0 0; padding-left:20px; font-size:15px}
+  ul.bon li{margin-bottom:6px}
+  section.synth{background:var(--nuit-2); border:1px solid var(--laiton); border-radius:16px; padding:26px; margin-top:40px}
+  section.synth h2{margin-top:0}
+  ol.prio{margin:0; padding-left:22px; font-size:15.5px}
+  ol.prio li{margin-bottom:10px}
+  footer{margin-top:40px; font-family:ui-sans-serif,system-ui,sans-serif; font-size:12.5px; color:var(--encre-2)}
+  @media (max-width:760px){.regards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Panel technique · revue standard</div>
+  <h1>Coach Estimation <span class="fine">version 0.1.0 auditée, 0.2.0 corrigée</span></h1>
+  <p class="sub">Trois regards indépendants (architecte hexagonal, artisan du code, sécurité et confidentialité), puis le contradicteur, qui a reçu leurs rapports et le code. Tout constat porte une preuve : ligne de code ou exécution réelle.</p>
+  <div class="meta">11 décembre 2026 · projet TypeScript avec tests · regards 3, 4 et 6 non mobilisés (revue standard), une partie de leur champ couverte par le contradicteur</div>
+  <div class="legende">
+    <span><i class="dot v"></i>corrigé dans la 0.2.0</span>
+    <span><i class="dot a"></i>accepté, à surveiller</span>
+    <span><i class="dot r"></i>ouvert</span>
+    <span><i class="dot g"></i>écarté après contradiction</span>
+  </div>
+</header>
+
+<h2>1. Ce que chaque regard a rapporté</h2>
+<div class="regards">
+  <div class="regard"><b>Architecte hexagonal</b><p>Domaine pur et port de hasard bien tenus, mais frontières protégées par discipline seulement : quatre imports interdits injectés dans une copie laissaient les 168 tests au vert.</p></div>
+  <div class="regard"><b>Artisan du code</b><p>Code lisible, mais un filet plus mince que son compteur : 97 tests sur 168 étaient des balayages de fichiers, et neuf mutations de règles de décision survivaient.</p></div>
+  <div class="regard"><b>Sécurité et confidentialité</b><p>Aucune injection, aucun réseau, aucune persistance, vérifiés par exécution ; deux durcissements proposés : politique de sécurité du contenu et garde-fou sur le livrable.</p></div>
+  <div class="regard"><b>Contradicteur</b><p>A réfuté trois constats, requalifié quatre, et trouvé le défaut d'usage le plus grave, manqué par tous : la saisie remplacée en silence par les données fictives.</p></div>
+</div>
+
+<h2>2. Ce qui a survécu, par effet de levier</h2>
+<p class="intro">Classé selon ce que la correction protège réellement à l'échelle d'usage : une personne, quelques ateliers par an.</p>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Saisie remplacée en silence par l'exemple fictif</h3>
+  <p>Changer d'onglet, ou suivre un bouton de l'atelier puis revenir, remettait les données de la Coopérative Boréale à la place des chiffres saisis. En atelier : présenter des chiffres fictifs en croyant présenter les siens.</p>
+  <p><span class="lab">Preuve</span><span class="preuve">App.tsx, rendu conditionnel par vue ; Playwright</span></p>
+  <p><span class="lab">Correctif</span>vues gardées montées, vue inactive masquée ; test d'aller-retour d'onglet. Rien n'est enregistré pour autant.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Frontières hexagonales non protégées</h3>
+  <p>Le canari ignorait les chemins relatifs sortants, les imports sans <span class="preuve">from</span> et les imports dynamiques.</p>
+  <p><span class="lab">Correctif</span>canari réécrit : sens des dépendances pour domaine, contenu et adaptateurs, chemins résolus, horloge et API du navigateur interdites dans le domaine. Vérifié : les quatre injections du panel sont maintenant toutes détectées.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Installation non reproductible</h3>
+  <p><span class="preuve">npm install</span> échoue sans fichier de verrouillage (erreur interne de npm 10) ; le README annonçait Node 20 alors que Vite exige 20.19 ou 22.12.</p>
+  <p><span class="lab">Correctif</span>README passé à <span class="preuve">npm ci</span>, champ engines à 22.12 ou plus.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Numéros de ligne faux dans les messages</h3>
+  <p>Avec une ligne illisible au milieu, le domaine désignait la ligne précédente de celle en faute.</p>
+  <p><span class="lab">Correctif</span>la lecture transmet le vrai numéro de ligne (lignes vides comprises), le domaine l'utilise ; test de bout en bout.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Arrondi de la fourchette en dollars, dispersé et mal orienté</h3>
+  <p>Règle copiée trois fois dans la vue, arrondi au plus proche : 20,4 serait devenu 20, sous le 85e centile annoncé.</p>
+  <p><span class="lab">Correctif</span>une seule fonction du domaine, arrondi à l'unité supérieure, expliqué à l'écran avec la formule Excel ; mêmes chiffres que les supports du cours (13 à 21 JP, 7 800 $ à 12 600 $), figés par un test.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Délai à 85 % annoncé alors qu'il est hors d'atteinte</h3>
+  <p>Les simulations arrêtées au plafond comptaient comme réussies : la phrase au projet pouvait annoncer 520 semaines « avec 85 % de confiance ». Atteignable seulement avec un lot environ dix fois plus gros que l'usage réel : gravité faible.</p>
+  <p><span class="lab">Correctif</span>indicateur de délai atteignable dans le domaine ; phrase et coût masqués, « plus de 520 sem. » affiché.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Contraste des marques graphiques</h3>
+  <p>Barres de l'histogramme à 2,5:1 et points des tailles à 2,9:1 sur blanc, sous le seuil de 3:1, pire au vidéoprojecteur.</p>
+  <p><span class="lab">Correctif</span>deux jetons foncés : 3,8:1 et 3,6:1 sur le fond crème.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Durcissements de confidentialité</h3>
+  <p><span class="lab">Correctif</span>politique de sécurité du contenu injectée au build seulement (elle cassait le mode développement), polyfill réseau inerte retiré, test sur le livrable : politique présente, aucun moyen d'envoyer ou d'enregistrer des données.</p>
+</div></div>
+
+<div class="meca v"><i class="pel"></i><div>
+  <h3>Petits correctifs</h3>
+  <p>Accord « 1 simulation n'a pas abouti » ; « dix ans » et « huit semaines » tirés des constantes ; code mort supprimé ; commentaire faux corrigé ; date de pied de page prise au dernier commit, pour qu'un même code donne le même fichier ; tests de bornes sur les règles qui décident (seuil d'échantillon, recouvrement à égalité, ordre des tailles, historique court, plafonds).</p>
+</div></div>
+
+<div class="meca a"><i class="pel"></i><div>
+  <h3>Prose pédagogique encore écrite dans les vues</h3>
+  <p>Environ un tiers des textes (phrases au projet, encarts) vit dans les composants. Accepté : la déplacer coûte des heures pour une seule autrice. À faire au prochain passage sur une vue, pas en chantier dédié.</p>
+</div></div>
+
+<div class="meca a"><i class="pel"></i><div>
+  <h3>Adresse courriel dans les commits</h3>
+  <p>Visible de tout collaborateur, et de tous si le dépôt devient public un jour. Décision qui revient à Lætitia ; une adresse « noreply » de GitHub est possible.</p>
+</div></div>
+
+<h2>3. Ce qui a été écarté après contradiction</h2>
+<div class="meca g"><i class="pel"></i><div><h3>Supprimer l'arrondi du 85e centile (« Excel donnerait 12 360 $ »)</h3><p>Contredit les supports du cours et la doctrine : on ne s'engage pas sur 20,6 JP. Remplacé par un arrondi supérieur explicite.</p></div></div>
+<div class="meca g"><i class="pel"></i><div><h3>Défaut des milliers dans la lecture des débits</h3><p>Réel en théorie, hors d'atteinte en usage : les débits hebdomadaires restent sous 100.</p></div></div>
+<div class="meca g"><i class="pel"></i><div><h3>Politique de sécurité dans le fichier source</h3><p>Rendait le mode développement blanc. Remplacée par une injection au build.</p></div></div>
+<div class="meca g"><i class="pel"></i><div><h3>Auto-injection par collage, usurpation par caractère de sens inverse, collision de clé React</h3><p>Prouvé impossible ou sans gain pour quiconque.</p></div></div>
+
+<h2>4. Ce qui est bon, et qu'un correctif maladroit détruirait</h2>
+<ul class="bon">
+  <li>Le domaine en TypeScript pur et le hasard injecté par un port, avec une graine qui redonne en atelier les chiffres des supports.</li>
+  <li>Le type Resultat : une saisie fausse produit un message qui aide, jamais NaN ni un plantage.</li>
+  <li>La table de décision du choix de méthode, couverte sur ses 12 combinaisons.</li>
+  <li>L'alignement exact sur Excel (MEDIANE, CENTILE.INCLUSE), testé jusqu'aux bornes.</li>
+  <li>Zéro persistance et zéro réseau, le rendu exclusivement en texte, la correction orthographique désactivée sur les champs (rien n'est envoyé au correcteur en ligne du navigateur).</li>
+  <li>Un livrable d'un seul fichier, sans carte de sources ni chemin de la machine, avec deux dépendances d'exécution seulement.</li>
+</ul>
+
+<section class="synth">
+  <h2>5. Les trois gestes</h2>
+  <p class="intro">Ceux que le contradicteur défendait si l'on n'en faisait que trois. Les trois sont faits dans la 0.2.0, avec les petits correctifs sans risque.</p>
+  <ol class="prio">
+    <li>Garder les vues montées, avec un test d'aller-retour d'onglet.</li>
+    <li>Réparer le canari pour qu'il voie toutes les formes d'import.</li>
+    <li>Rendre l'installation reproductible : <span class="preuve">npm ci</span>, version de Node exacte.</li>
+  </ol>
+  <p class="intro" style="margin-top:16px">Rien d'autre pour l'instant. Prochaine revue : avant toute distribution de l'outil à une autre personne, qui imposerait un audit complet des sept regards.</p>
+</section>
+
+<footer>Coach Estimation · revue standard du panel technique · 224 tests au vert après correctifs, dont 4 mutations de frontière désormais détectées.</footer>
+</div>
+</body>
+</html>

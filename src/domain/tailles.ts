@@ -6,11 +6,14 @@
  * L'étalonnage transforme une opinion en fourchette défendable.
  */
 import { echec, estFini, reussite, type Resultat } from "./resultat";
+import { COUT_PAR_JP_MAXIMUM } from "./bornes";
 import { centile, mediane, moyenne, trierCroissant } from "./statistiques";
 
 export type MesureHistorique = {
   readonly taille: string;
   readonly jp: number;
+  /** Numéro de la ligne saisie, pour que les messages désignent la bonne ligne. */
+  readonly ligne?: number;
 };
 
 export type StatistiquesTaille = {
@@ -82,13 +85,14 @@ export function etalonnerTailles(historique: readonly MesureHistorique[]): Resul
   const erreurs: string[] = [];
   const parTaille = new Map<string, number[]>();
   historique.forEach((mesure, index) => {
+    const ligne = mesure.ligne ?? index + 1;
     const taille = normaliserTaille(mesure.taille);
     if (taille.length === 0) {
-      erreurs.push(`Ligne ${index + 1} : la taille est vide.`);
+      erreurs.push(`Ligne ${ligne} : la taille est vide.`);
       return;
     }
     if (!estFini(mesure.jp) || mesure.jp <= 0) {
-      erreurs.push(`Ligne ${index + 1} : les JP doivent être un nombre positif.`);
+      erreurs.push(`Ligne ${ligne} : les JP doivent être un nombre positif.`);
       return;
     }
     const liste = parTaille.get(taille) ?? [];
@@ -107,4 +111,35 @@ export function etalonnerTailles(historique: readonly MesureHistorique[]): Resul
     }
   }
   return reussite({ tailles, recouvrements });
+}
+
+/**
+ * Fourchette d'une taille en JP et en dollars.
+ *
+ * Choix pédagogique : le haut de la fourchette est le 85e centile arrondi à
+ * l'unité SUPÉRIEURE. On ne s'engage pas sur 20,6 JP, et arrondir vers le
+ * bas ferait passer sous le niveau de confiance annoncé. La médiane reste
+ * telle quelle. Sur les données du cours : M donne 13 à 21 JP, soit
+ * 7 800 $ à 12 600 $ à 600 $ le JP.
+ */
+export type Fourchette = {
+  readonly jpBas: number;
+  readonly jpHaut: number;
+  readonly coutBas: number;
+  readonly coutHaut: number;
+};
+
+
+export function chiffrerFourchette(stat: StatistiquesTaille, coutParJP: number): Resultat<Fourchette> {
+  if (!estFini(coutParJP) || coutParJP < 0 || coutParJP > COUT_PAR_JP_MAXIMUM) {
+    return echec(["Le coût par JP doit être compris entre 0 et 100 000 $."]);
+  }
+  const jpBas = stat.mediane;
+  const jpHaut = Math.ceil(stat.centile85);
+  return reussite({ jpBas, jpHaut, coutBas: jpBas * coutParJP, coutHaut: jpHaut * coutParJP });
+}
+
+/** La taille utilisée dans la phrase d'exemple : M si elle existe, sinon la première. */
+export function tailleDeReference(etalonnage: Etalonnage, preferee = "M"): StatistiquesTaille | undefined {
+  return etalonnage.tailles.find((t) => t.taille === preferee) ?? etalonnage.tailles[0];
 }

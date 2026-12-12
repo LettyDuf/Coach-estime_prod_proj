@@ -1,5 +1,6 @@
 /** Point d'entrée public du domaine. Aucune dépendance navigateur. */
 export * from "./resultat";
+export * from "./bornes";
 export * from "./statistiques";
 export * from "./capacite";
 export * from "./tailles";

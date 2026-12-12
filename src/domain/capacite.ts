@@ -5,6 +5,7 @@
  * pendant un nombre de sprints. Le coût et la durée sont fixes, le
  * périmètre s'ajuste.
  */
+import { COUT_PAR_JP_MAXIMUM } from "./bornes";
 import { echec, estFini, reussite, type Resultat } from "./resultat";
 
 export type ParametresCapacite = {
@@ -42,7 +43,7 @@ export function validerParametresCapacite(p: ParametresCapacite): string[] {
   if (!estFini(p.nombreSprints) || !Number.isInteger(p.nombreSprints) || p.nombreSprints < 1 || p.nombreSprints > 104) {
     erreurs.push("Le nombre de sprints doit être un entier entre 1 et 104.");
   }
-  if (!estFini(p.coutParJP) || p.coutParJP < 0 || p.coutParJP > 100000) {
+  if (!estFini(p.coutParJP) || p.coutParJP < 0 || p.coutParJP > COUT_PAR_JP_MAXIMUM) {
     erreurs.push("Le coût par JP doit être compris entre 0 et 100 000 $.");
   }
   return erreurs;

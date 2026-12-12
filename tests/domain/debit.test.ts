@@ -1,4 +1,4 @@
-import { PLAFOND_SEMAINES, prevoirParDebit, type ParametresPrevision } from "@domain/index";
+import { PLAFOND_SEMAINES, prevoirParDebit, SEMAINES_HISTORIQUE_CONSEILLEES, type ParametresPrevision } from "@domain/index";
 import { createSourceAGraine } from "@adapters/hasard/sourcesHasard";
 
 const EXEMPLE: ParametresPrevision = {
@@ -58,6 +58,31 @@ describe("prévision par le débit (Monte-Carlo)", () => {
     if (!r.ok) throw new Error("prévision attendue");
     expect(r.valeur.simulationsPlafonnees).toBe(100);
     expect(r.valeur.delai50).toBe(PLAFOND_SEMAINES);
+    expect(r.valeur.delai85Atteignable).toBe(false);
+  });
+
+  it("refuse d'annoncer un délai à 85 % quand une partie seulement des simulations est plafonnée", () => {
+    // Cas reproduit par le panel : environ la moitié des simulations n'aboutit pas.
+    const r = prevoirParDebit(
+      { debitsHebdomadaires: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], nombreElements: 52, nombreSimulations: 2000 },
+      createSourceAGraine(1),
+    );
+    if (!r.ok) throw new Error("prévision attendue");
+    expect(r.valeur.simulationsPlafonnees).toBeGreaterThan(0);
+    expect(r.valeur.simulationsPlafonnees).toBeLessThan(2000);
+    expect(r.valeur.delai85Atteignable).toBe(false);
+  });
+
+  it("annonce le délai à 85 % dans le cas du cours", () => {
+    const r = prevoirParDebit(EXEMPLE, createSourceAGraine(1));
+    expect(r.ok && r.valeur.delai85Atteignable).toBe(true);
+  });
+
+  it(`considère l'historique comme court sous ${SEMAINES_HISTORIQUE_CONSEILLEES} semaines seulement`, () => {
+    const sept = prevoirParDebit({ ...EXEMPLE, debitsHebdomadaires: [3, 5, 2, 4, 6, 3, 4] }, createSourceAGraine(1));
+    const huit = prevoirParDebit(EXEMPLE, createSourceAGraine(1));
+    expect(sept.ok && sept.valeur.historiqueCourt).toBe(true);
+    expect(huit.ok && huit.valeur.historiqueCourt).toBe(false);
   });
 
   it.each([
@@ -66,6 +91,8 @@ describe("prévision par le débit (Monte-Carlo)", () => {
     ["un débit décimal", { debitsHebdomadaires: [4, 2.5, 5] }],
     ["toutes les semaines à zéro", { debitsHebdomadaires: [0, 0, 0] }],
     ["zéro élément", { nombreElements: 0 }],
+    ["plus de 10 000 éléments", { nombreElements: 10001 }],
+    ["plus de 100 000 simulations", { nombreSimulations: 100001 }],
     ["trop peu de simulations", { nombreSimulations: 10 }],
   ])("refuse %s", (_nom, modification) => {
     expect(prevoirParDebit({ ...EXEMPLE, ...modification }, createSourceAGraine(1)).ok).toBe(false);

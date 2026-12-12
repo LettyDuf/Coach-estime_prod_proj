@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { etalonnerTailles, SEUIL_ECHANTILLON } from "@domain/index";
+import { chiffrerFourchette, etalonnerTailles, SEUIL_ECHANTILLON, tailleDeReference, type StatistiquesTaille } from "@domain/index";
 import { FICHES_METHODES } from "@content/methodes";
 import { HISTORIQUE_TAILLES_EXEMPLE } from "@content/donneesFictives";
 import { lireHistorique } from "@adapters/saisie/lireSaisie";
@@ -16,9 +16,11 @@ export function VueTailles() {
   const lecture = lireHistorique(texte);
   const resultat = etalonnerTailles(lecture.mesures);
   const coutParJP = nombreSaisi(cout);
-  const coutValide = Number.isFinite(coutParJP) && coutParJP >= 0;
+  const fourchette = (stat: StatistiquesTaille) => chiffrerFourchette(stat, coutParJP);
+  const coutValide = resultat.ok && resultat.valeur.tailles.length > 0 ? fourchette(resultat.valeur.tailles[0]!).ok : true;
   const fiche = FICHES_METHODES.tailles;
-  const reference = resultat.ok ? (resultat.valeur.tailles.find((t) => t.taille === "M") ?? resultat.valeur.tailles[0]) : undefined;
+  const reference = resultat.ok ? tailleDeReference(resultat.valeur) : undefined;
+  const fourchetteReference = reference ? fourchette(reference) : null;
 
   return (
     <>
@@ -83,7 +85,10 @@ export function VueTailles() {
                         </td>
                         {coutValide ? (
                           <td className="nombre">
-                            {formaterArgent(t.mediane * coutParJP)} à {formaterArgent(Math.round(t.centile85) * coutParJP)}
+                            {(() => {
+                              const f = fourchette(t);
+                              return f.ok ? `${formaterArgent(f.valeur.coutBas)} à ${formaterArgent(f.valeur.coutHaut)}` : "";
+                            })()}
                           </td>
                         ) : null}
                       </tr>
@@ -113,22 +118,21 @@ export function VueTailles() {
                   </p>
                 </Encart>
               ))}
-              {reference ? (
+              {reference && fourchetteReference?.ok ? (
                 <Encart genre="phrase">
                   <p>
-                    « Une demande {reference.taille}, c'est {formaterNombre(reference.mediane)} JP en valeur probable, et{" "}
-                    {formaterNombre(Math.round(reference.centile85))} JP pour être confiants à 85 %
-                    {coutValide
-                      ? `, soit ${formaterArgent(reference.mediane * coutParJP)} à ${formaterArgent(Math.round(reference.centile85) * coutParJP)}`
-                      : ""}
-                    . Nous réviserons ce chiffre après la découverte. »
+                    « Une demande {reference.taille}, c'est {formaterNombre(fourchetteReference.valeur.jpBas)} JP en valeur probable, et{" "}
+                    {formaterNombre(fourchetteReference.valeur.jpHaut)} JP pour être confiants à 85 %, soit{" "}
+                    {formaterArgent(fourchetteReference.valeur.coutBas)} à {formaterArgent(fourchetteReference.valeur.coutHaut)}. Nous réviserons ce
+                    chiffre après la découverte. »
                   </p>
                 </Encart>
               ) : null}
+              {!coutValide ? <Erreurs erreurs={["Le coût par JP doit être compris entre 0 et 100 000 $."]} /> : null}
               <Encart genre="retenir" titre="Vérifier dans Excel">
                 <ul>
                   <li>Médiane : =MEDIANE(plage)</li>
-                  <li>85e centile : =CENTILE.INCLUSE(plage;0,85)</li>
+                  <li>85e centile : =CENTILE.INCLUSE(plage;0,85). Dans la fourchette, il est arrondi à l'unité supérieure (=PLAFOND.MATH(...)) : on ne s'engage pas sur 20,6 JP, et arrondir vers le bas passerait sous les 85 %.</li>
                   <li>Moyenne : =MOYENNE(plage), donnée pour comparaison seulement : une valeur extrême la tire vers le haut.</li>
                 </ul>
               </Encart>

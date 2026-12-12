@@ -91,6 +91,33 @@ describe("Coach Estimation : parcours principaux", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Méthode 3");
   });
 
+  it("garde la saisie après un aller-retour d'onglet, au lieu de revenir à l'exemple fictif", async () => {
+    const { aller, utilisateur } = ouvrir();
+    await aller(/2\. Tailles/);
+    const champ = screen.getByLabelText(/Demandes terminées/);
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, "M 77");
+    await aller(/Animer un atelier/);
+    await aller(/2\. Tailles/);
+    expect(screen.getByLabelText(/Demandes terminées/)).toHaveValue("M 77");
+  });
+
+  it("signale un historique court et un lot hors d'atteinte, sans annoncer de coût", async () => {
+    const { aller, utilisateur } = ouvrir();
+    await aller(/3\. Débit/);
+    const debits = screen.getByLabelText(/Éléments terminés chaque semaine/);
+    await utilisateur.clear(debits);
+    await utilisateur.type(debits, "0 0 1");
+    const elements = screen.getByLabelText(/Éléments à livrer/);
+    await utilisateur.clear(elements);
+    await utilisateur.type(elements, "500");
+    const prevision = screen.getByRole("region", { name: "Prévision" });
+    expect(within(prevision).getByText("Historique court")).toBeInTheDocument();
+    expect(within(prevision).getByText("Délai hors d'atteinte")).toBeInTheDocument();
+    expect(texte(prevision)).not.toContain("Avec 85 % de confiance");
+    expect(texte(prevision)).toContain("plus de 520 sem.");
+  });
+
   it("ouvre directement l'onglet indiqué dans l'adresse", () => {
     window.location.hash = "#atelier";
     render(<App dependances={composerDependances()} />);

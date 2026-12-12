@@ -28,6 +28,8 @@ describe("achat de capacité", () => {
 
   it.each([
     ["personnes à 0", { personnes: 0 }],
+    ["plus de 50 personnes", { personnes: 51 }],
+    ["coût au-delà de 100 000 $", { coutParJP: 100001 }],
     ["personnes non entières", { personnes: 2.5 }],
     ["jours à 0", { joursParSprint: 0 }],
     ["part à 0 %", { partReserveePourcent: 0 }],
