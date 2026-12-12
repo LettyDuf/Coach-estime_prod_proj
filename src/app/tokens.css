@@ -1,0 +1,59 @@
+/*
+ * Jetons de design : Coach Estimation.
+ * Source unique des couleurs, tailles et espacements. Posture reprise de la
+ * doctrine de tes outils : sobre, papier crème, chaleur portée par la
+ * typographie, couleur réservée au sens.
+ */
+:root {
+  /* Neutres */
+  --fond: #faf6ee;
+  --surface: #ffffff;
+  --surface-douce: #f3eee3;
+  --encre: #1f2328;
+  --encre-douce: #4f5560;
+  --filet: #e3dccd;
+  --filet-fort: #b9b09c;
+
+  /* Accents de lecture */
+  --ambre: #8a4f00; /* mission, citations */
+  --indigo: #2f3e8f; /* liens, focus, entrée active */
+  --indigo-pale: #e6e9f6;
+
+  /* Identité des trois méthodes (palette catégorielle validée, trois premiers rangs) */
+  --methode-capacite: #257de0;
+  --methode-tailles: #f47230;
+  --methode-debit: #00b894;
+
+  /* États (toujours accompagnés d'un libellé) */
+  --alerte: #9a3412;
+  --alerte-fond: #fff4ec;
+  --succes: #166534;
+  --succes-fond: #eef8f0;
+
+  /* Typographie : polices système, aucune requête réseau */
+  --police-titre: Georgia, "Times New Roman", serif;
+  --police-texte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-chiffres: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --taille-xs: 0.8125rem;
+  --taille-s: 0.9375rem;
+  --taille-base: 1.0625rem;
+  --taille-m: 1.3125rem;
+  --taille-l: 1.75rem;
+  --taille-xl: 2.375rem;
+
+  --interligne: 1.55;
+  --mesure: 70ch;
+
+  /* Espacements, base 4 px */
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e6: 1.5rem;
+  --e8: 2rem;
+  --e12: 3rem;
+
+  --rayon: 8px;
+  --rayon-s: 4px;
+}
